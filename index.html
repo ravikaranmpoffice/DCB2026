@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCB Allocations Tracker 2026 | Hon. T. Ravikaran, M.P.</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --secondary: #0f172a;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #334155;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --accent: #d97706;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding-bottom: 60px;
+        }
+
+        header {
+            background-color: var(--secondary);
+            color: white;
+            padding: 24px 20px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            position: relative;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-title h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .header-title p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            margin-top: 4px;
+        }
+
+        /* Language Toggle Button */
+        .lang-switch-btn {
+            background-color: var(--primary);
+            color: white;
+            border: 1px solid var(--primary-light);
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .lang-switch-btn:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-1px);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        /* Breadcrumb Trails */
+        .breadcrumbs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            background: var(--card-bg);
+            padding: 12px 16px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .breadcrumb-item {
+            color: var(--primary-light);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .breadcrumb-item:hover {
+            text-decoration: underline;
+        }
+
+        .breadcrumb-item.active {
+            color: var(--text-light);
+            cursor: default;
+            text-decoration: none;
+        }
+
+        .separator {
+            color: #cbd5e1;
+            font-weight: bold;
+        }
+
+        /* SPA Layout View State Switching */
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Performance Analytics Dashboard Blocks */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+        }
+
+        .stat-card h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+            margin-bottom: 6px;
+        }
+
+        .stat-card .value {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        /* Responsive Navigation Deck Matrix Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background-color: var(--primary-light);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        .card h2 {
+            font-size: 1.4rem;
+            color: var(--secondary);
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        /* Table Systems */
+        .table-container {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+            margin-top: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--secondary);
+            font-weight: 600;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .clickable-row {
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+
+        .clickable-row:hover {
+            background-color: #f8fafc;
+        }
+
+        h2.view-title {
+            margin-bottom: 16px;
+            font-size: 1.5rem;
+            color: var(--secondary);
+            font-weight: 700;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+        
+        .mono {
+            font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="header-title">
+                <h1 id="main-title">Decentralized Budget (DCB) Allocations - 2026</h1>
+                <p id="main-subtitle">Hon. Thurairasa Ravikaran, Member of Parliament (Vanni Electoral District)</p>
+            </div>
+            <button class="lang-switch-btn" id="lang-toggle" onclick="toggleLanguage()">தமிழ் பதிப்பு</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Dynamic Hierarchical Navigation Map Chain Links -->
+        <div class="breadcrumbs" id="breadcrumbs"></div>
+
+        <!-- VIEW 1: DISTRICT NAVIGATION DECK -->
+        <div id="district-view" class="view active">
+            <h2 class="view-title" id="district-view-header">Select a District</h2>
+            <div class="grid" id="district-grid"></div>
+        </div>
+
+        <!-- VIEW 2: DISTRICT LEVEL DASHBOARD OVERVIEW & DIVISIONAL LIST -->
+        <div id="division-view" class="view">
+            <h2 class="view-title" id="division-view-title">District Overview</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="lbl-dist-total">Total District Allocation</h3>
+                    <div class="value" id="dist-total-allocated">LKR 0.00</div>
+                </div>
+                <div class="stat-card">
+                    <h3 id="lbl-dist-count">Total District Projects</h3>
+                    <div class="value" id="dist-total-projects">0</div>
+                </div>
+            </div>
+
+            <h3 id="division-table-header" style="margin-top: 32px; margin-bottom: 12px; font-size: 1.2rem;">Divisional Secretariats Breakdown</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th id="th-div-name">DS Division</th>
+                            <th id="th-div-count" class="text-right">Project Count</th>
+                            <th id="th-div-budget" class="text-right">Allocation (LKR)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="division-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- VIEW 3: DIVISION LEVEL MASTER REGISTRY TARGET LIST -->
+        <div id="project-view" class="view">
+            <h2 class="view-title" id="project-view-title">Project Registry</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="lbl-div-total">Divisional Budget</h3>
+                    <div class="value" id="div-total-allocated">LKR 0.00</div>
+                </div>
+                <div class="stat-card">
+                    <h3 id="lbl-div-count">Divisional Project Count</h3>
+                    <div class="value" id="div-total-projects">0</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th id="th-proj-sn" style="width: 80px;">S/N</th>
+                            <th id="th-proj-id" style="width: 140px;">Project ID</th>
+                            <th id="th-proj-title">Project Work & Targets Description</th>
+                            <th id="th-proj-budget" class="text-right" style="width: 180px;">Allocation (LKR)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="project-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Set Global UI Language State Routing Flag
+        let currentLang = 'en'; // Defaults UI profile to English mode on system ignition
+
+        // Internationalized Language Label Mappings Context Data Arrays
+        const i18n = {
+            en: {
+                toggleBtn: "தமிழ் பதிப்பு",
+                mainTitle: "Decentralized Budget (DCB) Allocations - 2026",
+                mainSubtitle: "Hon. Thurairasa Ravikaran, Member of Parliament (Vanni Electoral District)",
+                selectDistrict: "Select a District",
+                distOverview: "District Allocation Overview",
+                divBreakdown: "Divisional Secretariats Breakdown",
+                projRegistry: "Project Allocation Registry",
+                lblDistTotal: "Total District Allocation",
+                lblDistCount: "Total District Projects",
+                lblDivTotal: "Divisional Budget",
+                lblDivCount: "Divisional Project Count",
+                thDivName: "DS Division",
+                thDivCount: "Project Count",
+                thDivBudget: "Allocation (LKR)",
+                thProjSn: "S/N",
+                thProjId: "Code",
+                thProjTitle: "Project Work Description",
+                thProjBudget: "Allocation (LKR)",
+                bcDistricts: "Districts",
+                distDescMullaitivu: "Comprehensive allocation schema covering maritime, education, and rural civil projects.",
+                distDescVavuniya: "Development projects covering infrastructure upgrades and basic utility distributions.",
+                distDescMannar: "Allocations for school compounds, health facilities, and local village structural maintenance."
+            },
+            ta: {
+                toggleBtn: "English Version",
+                mainTitle: "பன்முகப்படுத்தப்பட்ட வரவு செலவுத்திட்டம் - 2026",
+                mainSubtitle: "துரைராசா ரவிகரன், கௌரவ பாராளுமன்ற உறுப்பினர் (வன்னி தேர்தல் மாவட்டம்)",
+                selectDistrict: "மாவட்டத்தைத் தெரிவுசெய்யவும்",
+                distOverview: "மாவட்ட நிதி ஒதுக்கீடு கண்ணோட்டம்",
+                divBreakdown: "பிரதேச செயலகங்களின் விபரம்",
+                projRegistry: "செயற்றிட்ட ஒதுக்கீட்டு விபரம்",
+                lblDistTotal: "மொத்த மாவட்ட ஒதுக்கீடு",
+                lblDistCount: "மொத்த மாவட்ட செயற்றிட்டங்கள்",
+                lblDivTotal: "பிரதேச நிதி ஒதுக்கீடு",
+                lblDivCount: "பிரதேச செயற்றிட்ட எண்ணிக்கை",
+                thDivName: "பிரதேச செயலகம்",
+                thDivCount: "செயற்றிட்ட எண்ணிக்கை",
+                thDivBudget: "நிதி ஒதுக்கீடு (LKR)",
+                thProjSn: "தொ.எண்",
+                thProjId: "கருத்திட்ட எண்",
+                thProjTitle: "செயற்றிட்டம் / விவரம்",
+                thProjBudget: "நிதி ஒதுக்கீடு (LKR)",
+                bcDistricts: "மாவட்டங்கள்",
+                distDescMullaitivu: "கடற்றொழில், கல்வி மற்றும் கிராமிய சமூக உட்கட்டமைப்பு திட்டங்களை உள்ளடக்கிய நிதி ஒதுக்கீடுகள்.",
+                distDescVavuniya: "உட்கட்டமைப்பு மேம்பாடுகள் மற்றும் அடிப்படை வசதிகள் விநியோகங்களை உள்ளடக்கிய அபிவிருத்தி திட்டங்கள்.",
+                distDescMannar: "பாடசாலை வளாகங்கள், சுகாதார நிலையங்கள் மற்றும் கிராமிய பொது கட்டடங்களின் புனரமைப்புகள்."
+            }
+        };
+
+        // Fully Normalized Relational Dataset mapped from Verified Document Inclusions
+        const data = {
+            districts: {
+                "mullaitivu": {
+                    name: { en: "Mullaitivu", ta: "முல்லைத்தீவு" },
+                    divisions: {
+                        "maritimepattu": {
+                            name: { en: "Maritimepattu", ta: "கரைதுறைப்பற்று" },
+                            projects: [
+                                { sn: 1, id: "1.12", title: { en: "Supply of plastic chairs to Mullaitivu District Government Pensioners Welfare Association (MU/DPS/NGO-2014/001)", ta: "கையுள்ள நெகிழி இருக்கைகள் வழங்கல் முல்லைத்தீவு மாவட்ட அரச ஓய்வூதியர் நலன்புரிச்சங்கம் (MU/DPS/NGO-2014/001)" }, cost: 200000 },
+                                { sn: 2, id: "1.11", title: { en: "Toilet repairs at Mu/Uduppukulam Tamil Vidyalayam", ta: "மலசலகூட திருத்தம் மு/ உடுப்புக்குளம் தமிழ் வித்தியாலயம்" }, cost: 200000 },
+                                { sn: 3, id: "1.11", title: { en: "Computer lab development at Mu/Semmalai Maha Vidyalayam", ta: "கணினி ஆய்வுகூட மேம்பாடு மு/செம்மலை மகா வித்தியாலயம்" }, cost: 450000 },
+                                { sn: 4, id: "1.12", title: { en: "Furniture supply to Mullaitivu District Alagaga Cooperative Society (Reg: MU/207)", ta: "முல்லைத்தீவு மாவட்ட அழகக கூட்டுறவுச் சங்கத்திற்கு தளபாடங்கள் வழங்கல் (பதிவிலக்கம் MU/207)" }, cost: 200000 },
+                                { sn: 5, id: "1.11", title: { en: "Supply of sports equipment to Mu/Kalaimagal Vidyalayam", ta: "விளையாட்டு உபகரணங்கள் வழங்கல் மு/கலைமகள் வித்தியாலயம்" }, cost: 200000 },
+                                { sn: 6, id: "1.10", title: { en: "Repairing damages to landing jetty lighting system at Kallappadu North Fishermen Cooperative Society (Reg: MLT/133)", ta: "கள்ளப்பாடு வடக்கு கடற்றொழிலாளர் கூட்டுறவுச் சங்கத்திற்குரிய இறங்குதுறை ஒளியூட்டல் கட்டமைப்பில் ஏற்பட்ட சேதத்தை சீரமைத்தல் (பதிவிலக்கம் MLT/133)" }, cost: 300000 },
+                                { sn: 7, id: "1.12", title: { en: "Supply of sports equipment to sports clubs within Maritimepattu DS Division", ta: "கரைதுறைப்பற்று பிரதேச செயலக பிரிவுகளுக்கு உட்பட்ட விளையாட்டுக் கழகங்களுக்கு விளையாட்டு உபகரணங்களை வழங்கல்" }, cost: 400000 },
+                                { sn: 8, id: "1.2/1.10", title: { en: "Rehabilitation of secondary irrigation channel from tank feeding fields of Chinnamurippu and Periyamurippu under Kanukkeni East Farmers Organization", ta: "கணுக்கேணி கிழக்கு கமக்கார அமைப்புக்கு உட்பட்ட சின்னமுறிப்பு, பெரிய முறிப்பு வயல் வெளிகளுக்கு குளத்திலிருந்து நீர் பாயும் முதலாம் வாய்க்காலைப் புனரமைத்தல்" }, cost: 350000 },
+                                { sn: 9, id: "1.6/1.11", title: { en: "Construction of tube well at Iyannar Preschool located in Mulliyawalai West (NP/PSM/MU/KA/054)", ta: "முள்ளியவளை மேற்கில் அமைந்துள்ள ஐயனார் முன்பள்ளியில் குழாய்க்கிணறு அமைத்தல் (NP/PSM/MU/KA/054)" }, cost: 225000 },
+                                { sn: 10, id: "1.11", title: { en: "Upgrading electricity connection grid at main hall of Mu/Mullivaikkal West Junior High School", ta: "மு/முள்ளிவாய்க்கால் மேற்கு கனிஷ்ட உயர்தர வித்தியாலய பிரதான மண்டபத்திற்குரிய மின்னிணைப்பை மேம்படுத்தல்" }, cost: 225000 },
+                                { sn: 11, id: "1.11", title: { en: "Upgrading institutional electricity connection installations at school buildings - Mu/Vattapalai Maha Vidyalayam", ta: "பாடசாலைக் கட்டடங்களுக்குரிய மின்னிணைப்பு வசதிகளை மேம்படுத்தல் - மு/வற்றாப்பளை மகா வித்தியாலயம்" }, cost: 200000 }
+                            ]
+                        },
+                        "puthukkudiyiruppu": {
+                            name: { en: "Puthukkudiyiruppu", ta: "புதுக்குடியிருப்பு" },
+                            projects: [
+                                { sn: 12, id: "1.11", title: { en: "Water connection line rehabilitation at Mu/Udayarkattu Maha Vidyalayam", ta: "நீர் இணைப்புகள் சீராக்கம் மு/ உடையார்கட்டு மகா வித்தியாலயம்" }, cost: 300000 },
+                                { sn: 13, id: "1.11", title: { en: "Classroom power grid rewiring repairs at Mu/Iranaipalai Roman Catholic Maha Vidyalayam", ta: "வகுப்பறைகளுக்கான மின்னிணைப்பு சீராக்கம் மு/ இரணைப்பாலை றோமன் கத்தோலிக்க மகா வித்தியாலயம்" }, cost: 200000 },
+                                { sn: 14, id: "1.11", title: { en: "Sports field development scheme at Mu/Puthukkudiyiruppu Central College", ta: "விளையாட்டுத் திடல் மேம்பாடு - மு/புதுக்குடியிருப்பு மத்திய கல்லூரி" }, cost: 400000 },
+                                { sn: 15, id: "1.11", title: { en: "Supply of sports equipment to Mu/Bharathi Maha Vidyalayam", ta: "விளையாட்டு உபகரணங்கள் வழங்கல் - மு/பாரதி மகா வித்தியாலயம்" }, cost: 200000 },
+                                { sn: 16, id: "1.9", title: { en: "Provision of long public seating benches to Puthukkudiyiruppu Post Office and subordinate sub-post offices", ta: "புதுக்குடியிருப்பு அஞ்சல் அலுவலகம் மற்றும் அதன் கீழுள்ள உப அஞ்சல் அலுவலகங்களுக்கு நெடுவிருக்கைகள் (வாங்கு) வழங்கல்" }, cost: 200000 },
+                                { sn: 17, id: "1.11", title: { en: "Laptop computer unit provision to Mu/Suthanthirapuram Tamil Maha Vidyalayam", ta: "மடிக்கணினி வழங்கல் மு/சுதந்திரபுரம் தமிழ் மகா வித்தியாலயம்" }, cost: 225000 },
+                                { sn: 18, id: "1.12", title: { en: "Supply of sports equipment packs to sports clubs within Puthukkudiyiruppu DS Division", ta: "புதுக்குடியிருப்பு பிரதேச செயலக பிரிவுக்கு உட்பட்ட விளையாட்டுக் கழகங்களுக்கு விளையாட்டு உபகரணங்களை வழங்கல்" }, cost: 400000 },
+                                { sn: 19, id: "1.11", title: { en: "Desktop computer setup provision and upper-tier classroom power connectivity setup at Mu/Kombavil Vigneswara Vidyalayam", ta: "மு/ கோம்பாவில் விக்கினேஸ்வர வித்தியாலயத்திற்கு மேசைக்கணினி ஒன்று வழங்கலும் மேல் மாடி வகுப்பறைகளுக்கான மின்னிணைப்பை ஏற்படுத்தலும்" }, cost: 300000 },
+                                { sn: 20, id: "1.9/1.11", title: { en: "Structural renovation and security fencing layout for Vannan Preschool in Venavil (Reg: NP/PS/M/MU/PU/027)", ta: "வண்ணன் முன்பள்ளி (வேணாவில்) கட்டட புனரமைப்பும் பாதுகாப்பு வேலியிடலும் (பதிவிலக்கம் NP/PS/M/MU/PU/027)" }, cost: 200000 },
+                                { sn: 21, id: "1.11", title: { en: "Construction of outer perimeter security boundary walls at Mu/Visuamadu Maha Vidyalayam", ta: "பாடசாலைக்கான சுற்றுவேலியை அமைத்தல் - மு/விசுவமடு மகா வித்தியாலயம்" }, cost: 200000 }
+                            ]
+                        },
+                        "odduchuddan": {
+                            name: { en: "Odduchuddan", ta: "ஒட்டுசுட்டான்" },
+                            projects: [
+                                { sn: 22, id: "1.9", title: { en: "Sanitation facilities and toilet systems repairs at Odduchuddan Base Divisional Hospital", ta: "ஒட்டுசுட்டான் பிரதேச மருத்துவமனையின் மலசலகூடங்கள் சீராக்கம்" }, cost: 300000 },
+                                { sn: 23, id: "1.11/1.9", title: { en: "Structural renovation of Jhena Preschool building framework (Reg: NP/MU/THU/ODD/019)", ta: "ஜெனா முன்பள்ளிக் கட்டட புனரமைப்பு (NP/MU/THU/ODD/019)" }, cost: 200000 },
+                                { sn: 24, id: "1.12", title: { en: "Supply of sports equipment kits to local sports clubs across Odduchuddan DS Division", ta: "ஒட்டுசுட்டான் பிரதேச செயலக பிரிவுக்கு உட்பட்ட விளையாட்டுக் கழகங்களுக்கு விளையாட்டு உபகரணங்களை வழங்கல்" }, cost: 200000 }
+                            ]
+                        },
+                        "thunukkai": {
+                            name: { en: "Thunukkai", ta: "துணுக்காய்" },
+                            projects: [
+                                { sn: 25, id: "1.12", title: { en: "Supply of standard sports utilities to selected rural sports organizations in Thunukkai Division", ta: "தெரிவுசெய்யப்பட்ட துணுக்காய் பிரதேச விளையாட்டுக் கழகங்களுக்கு விளையாட்டு உபகரணங்களை வழங்கல்" }, cost: 200000 },
+                                { sn: 26, id: "1.11", title: { en: "Electrical power line installation fixes and system optimization at Mu/Kottaikatiyakulam Maha Vidyalayam", ta: "மின்னிணைப்பு திருத்தம் - மு/கோட்டைகட்டியகுளம் மகா வித்தியாலயம்" }, cost: 200000 }
+                            ]
+                        },
+                        "manthai-east": {
+                            name: { en: "Manthai East", ta: "மாந்தை கிழக்கு" },
+                            projects: [
+                                { sn: 27, id: "1.12", title: { en: "Supply of field sports gear packs to selected community sports clubs in Manthai East Division", ta: "தெரிவுசெய்யப்பட்ட மாந்தை கிழக்கு பிரதேச செயலக விளையாட்டுக் கழகங்களுக்கு விளையாட்டு உபகரணங்களை வழங்கல்" }, cost: 200000 },
+                                { sn: 28, id: "1.11", title: { en: "Structural classroom renovation tasks at Mu/Palinagar Maha Vidyalayam", ta: "வகுப்பறைக் கட்டடங்களைப் புனரமைத்தல் மு/பாலிநகர் மகா வித்தியாலயம்" }, cost: 200000 }
+                            ]
+                        }
+                    }
+                },
+                "mannar": {
+                    name: { en: "Mannar", ta: "மன்னார்" },
+                    divisions: {
+                        "musali": {
+                            name: { en: "Musali", ta: "முசலி" },
+                            projects: [
+                                { sn: 29, id: "1.11", title: { en: "Construction of protective compound brick wall infrastructure at Mn/Arippu Roman Catholic Tamil Mixed School", ta: "மன்/ அரிப்பு றோ.க.த.க. பாடசாலைக்குரிய மதில் கட்டுமானம்" }, cost: 400000 }
+                            ]
+                        },
+                        "mannar-town": {
+                            name: { en: "Mannar Town", ta: "மன்னார் நகரம்" },
+                            projects: [
+                                { sn: 30, id: "1.9", title: { en: "Rehabilitation and plumbing overhaul of sanitation units at Pesalai Local Divisional Hospital", ta: "பேசாலை பிரதேச மருத்துவமனையின் மலசலகூடங்கள் சீராக்கம்" }, cost: 300000 }
+                            ]
+                        },
+                        "manthai-west": {
+                            name: { en: "Manthai West", ta: "மாந்தை மேற்கு" },
+                            projects: [
+                                { sn: 31, id: "1.12", title: { en: "Supply of supportive plastic armchairs to 'We Can' Organization for People with Special Needs (Reg: NP/MN/MW/SS/VOR/WCPWDCJ/28/2016)", ta: "நெகிழி இருக்கைகள் (Plastic Chairs) வழங்கல் - We Can மாற்றுத்திறனாளிகள் அமைப்பு (பதிவிலக்கம் NP/MN/MW/SS/VOR/WCPWDCJ/28/2016)" }, cost: 200000 },
+                                { sn: 32, id: "1.4", title: { en: "Supply of multi-purpose flour milling equipment machinery setups to Vettaiyanmurippu Women's Rural Development Society", ta: "வேட்டையான் முறிப்பு மாதர் கிராம அபிவிருத்திச் சங்கத்திற்கு மா அரைக்கும் இயந்திரம் வழங்கல்" }, cost: 200000 }
+                            ]
+                        },
+                        "nanattan": {
+                            name: { en: "Nanattan", ta: "நானாட்டான்" },
+                            projects: [
+                                { sn: 33, id: "1.11", title: { en: "Structural classroom renovation tasks at Mn/Naruvilikulam Government Tamil Mixed School", ta: "வகுப்பறைகள் திருத்தம் - மன்/ நறுவிலிக்குளம் அ.த.க.பாடசாலை" }, cost: 200000 },
+                                { sn: 34, id: "1.9", title: { en: "Structural preservation repairs of Achchankulam Multi-Purpose Community Hall", ta: "பொதுநோக்குமண்டபம் புனரமைப்பு அச்சங்குளம்" }, cost: 200000 }
+                            ]
+                        },
+                        "madhu": {
+                            name: { en: "Madhu", ta: "மடு" },
+                            projects: [
+                                { sn: 35, id: "1.11", title: { en: "Construction of secure concrete foundations for sections of the boundary fencing framework at Mn/Periyapandivirichchan Primary School", ta: "மன்/ பெரியபண்டிவிரிச்சான் ஆரம்பப் பாடசாலையின் வளாக வேலியின் ஒருபகுதிக்கு அத்திவாரம் அமைத்தல்" }, cost: 200000 }
+                            ]
+                        }
+                    }
+                },
+                "vavuniya": {
+                    name: { en: "Vavuniya", ta: "வவுனியா" },
+                    divisions: {
+                        "vavuniya-town": {
+                            name: { en: "Vavuniya Town", ta: "வவுனியா" },
+                            projects: [
+                                { sn: 36, id: "1.11", title: { en: "Provision of essential office furniture utilities to Va/Kalnattinakulam Government Tamil Mixed School", ta: "பாடசாலைக்குரிய அலுவலக தளபாடங்கள் வழங்கல் வ/கல்நாட்டினகுளம் அ.த.க.பாடசாலை" }, cost: 200000 }
+                            ]
+                        },
+                        "vavuniya-north": {
+                            name: { en: "Vavuniya North", ta: "வவுனியா வடக்கு" },
+                            projects: [
+                                { sn: 37, id: "1.11", title: { en: "Classroom sector power grid wiring fixes at Va/Maraviluppai Government Tamil Mixed School", ta: "வகுப்பறைகளுக்கான மின்னிணைப்பு திருத்தம் வ/மாறாவிலுப்பை அ.த.க.பாடசாலை" }, cost: 200000 },
+                                { sn: 38, id: "1.11", title: { en: "Construction of reliable boundary security fencing assets at Va/Puliyankulam Hindu College", ta: "சுற்றுவேலி அமைத்தல் - வ/புளியங்குளம் இந்துக்கல்லூரி" }, cost: 200000 },
+                                { sn: 39, id: "1.9", title: { en: "Internal structural upgrading operations for the primary facility units at Nedunkeni Divisional Hospital", ta: "நெடுங்கேணி பிரதேச மருத்துவமனையின் உட்கட்டமைப்பை மேம்படுத்தல்" }, cost: 225000 },
+                                { sn: 40, id: "1.6/1.9", title: { en: "Erection of safety fencing perimeter around regional community water supply distribution grid units under Paranthan Social Water Users Association (Reg: DNCWS/NP/VU/0041)", ta: "நீர் வழங்கல் தொகுதிக்கான பாதுகாப்பு வேலியிடல் - பரந்தன் சமூக நீர் பாவனையாளர் அமைப்பு (பதிவிலக்கம் DNCWS/NP/VU/0041)" }, cost: 200000 }
+                            ]
+                        },
+                        "vengalacheddikulam": {
+                            name: { en: "Vengalacheddikulam", ta: "வெங்கல செட்டிகுளம்" },
+                            projects: [
+                                { sn: 41, id: "1.11", title: { en: "Facility repairs and nursery school educational assets allocation at Kalaivani Preschool, Shanmugapuram, Cheddikulam (Reg: PS/V/VS/CH/31)", ta: "முன்பள்ளிக்கட்டட புனரமைப்பும் உபகரணங்கள் வழங்கலும் கலைவாணி முன்பள்ளி, சண்முகபுரம், செட்டிகுளம் (பதிவிலக்கம் PS/V/VS/CH/31)" }, cost: 200000 }
+                            ]
+                        }
+                    }
+                }
+            }
+        };
+
+        // Active View State Tracker
+        let currentState = { district: null, division: null };
+
+        // Toggle Language Routing Mechanics
+        function toggleLanguage() {
+            currentLang = (currentLang === 'en') ? 'ta' : 'en';
+            document.getElementById('lang-toggle').textContent = i18n[currentLang].toggleBtn;
+            
+            // Re-render strings dynamically based on current template view states
+            refreshStaticLabels();
+            renderBreadcrumbs();
+            
+            if (!currentState.district) {
+                initDistrictView();
+            } else if (currentState.district && !currentState.division) {
+                navigateToDistrict(currentState.district);
+            } else if (currentState.district && currentState.division) {
+                navigateToDivision(currentState.division);
+            }
+        }
+
+        function refreshStaticLabels() {
+            document.getElementById('main-title').textContent = i18n[currentLang].mainTitle;
+            document.getElementById('main-subtitle').textContent = i18n[currentLang].mainSubtitle;
+            document.getElementById('district-view-header').textContent = i18n[currentLang].selectDistrict;
+            
+            document.getElementById('lbl-dist-total').textContent = i18n[currentLang].lblDistTotal;
+            document.getElementById('lbl-dist-count').textContent = i18n[currentLang].lblDistCount;
+            document.getElementById('division-table-header').textContent = i18n[currentLang].divBreakdown;
+            
+            document.getElementById('th-div-name').textContent = i18n[currentLang].thDivName;
+            document.getElementById('th-div-count').textContent = i18n[currentLang].thDivCount;
+            document.getElementById('th-div-budget').textContent = i18n[currentLang].thDivBudget;
+            
+            document.getElementById('lbl-div-total').textContent = i18n[currentLang].lblDivTotal;
+            document.getElementById('lbl-div-count').textContent = i18n[currentLang].lblDivCount;
+            
+            document.getElementById('th-proj-sn').textContent = i18n[currentLang].thProjSn;
+            document.getElementById('th-proj-id').textContent = i18n[currentLang].thProjId;
+            document.getElementById('th-proj-title').textContent = i18n[currentLang].thProjTitle;
+            document.getElementById('th-proj-budget').textContent = i18n[currentLang].thProjBudget;
+        }
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            renderBreadcrumbs();
+        }
+
+        // Navigation Breadcrumb Generation
+        function renderBreadcrumbs() {
+            const container = document.getElementById('breadcrumbs');
+            container.innerHTML = '';
+
+            const root = document.createElement('span');
+            root.className = `breadcrumb-item ${!currentState.district ? 'active' : ''}`;
+            root.textContent = i18n[currentLang].bcDistricts;
+            root.onclick = () => {
+                if (currentState.district) {
+                    currentState.district = null;
+                    currentState.division = null;
+                    initDistrictView();
+                }
+            };
+            container.appendChild(root);
+
+            if (currentState.district) {
+                appendSeparator(container);
+                const distNode = document.createElement('span');
+                distNode.className = `breadcrumb-item ${!currentState.division ? 'active' : ''}`;
+                distNode.textContent = data.districts[currentState.district].name[currentLang];
+                distNode.onclick = () => {
+                    if (currentState.division) {
+                        currentState.division = null;
+                        navigateToDistrict(currentState.district);
+                    }
+                };
+                container.appendChild(distNode);
+            }
+
+            if (currentState.division) {
+                appendSeparator(container);
+                const divNode = document.createElement('span');
+                divNode.className = "breadcrumb-item active";
+                divNode.textContent = data.districts[currentState.district].divisions[currentState.division].name[currentLang];
+                container.appendChild(divNode);
+            }
+        }
+
+        function appendSeparator(parent) {
+            const sep = document.createElement('span');
+            sep.className = 'separator';
+            sep.textContent = ' ❯ ';
+            parent.appendChild(sep);
+        }
+
+        // Populate View 1: Main Landing Cards
+        function initDistrictView() {
+            currentState.district = null;
+            currentState.division = null;
+            
+            const grid = document.getElementById('district-grid');
+            grid.innerHTML = '';
+
+            Object.keys(data.districts).forEach(key => {
+                const dist = data.districts[key];
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => navigateToDistrict(key);
+                
+                let descriptionString = i18n[currentLang]['distDesc' + key.charAt(0).toUpperCase() + key.slice(1)];
+
+                card.innerHTML = `
+                    <h2>${dist.name[currentLang]}</h2>
+                    <p>${descriptionString}</p>
+                `;
+                grid.appendChild(card);
+            });
+            switchView('district-view');
+        }
+
+        // Populate View 2: District Dashboard & Division Table Elements
+        function navigateToDistrict(distKey) {
+            currentState.district = distKey;
+            currentState.division = null;
+
+            const districtData = data.districts[distKey];
+            document.getElementById('division-view-title').textContent = `${districtData.name[currentLang]} - ${i18n[currentLang].distOverview}`;
+
+            let totalCost = 0;
+            let projectCount = 0;
+            const tableBody = document.getElementById('division-table-body');
+            tableBody.innerHTML = '';
+
+            Object.keys(districtData.divisions).forEach(divKey => {
+                const division = districtData.divisions[divKey];
+                let divCost = 0;
+                let divProjects = division.projects.length;
+
+                division.projects.forEach(p => divCost += p.cost);
+                totalCost += divCost;
+                projectCount += divProjects;
+
+                const row = document.createElement('tr');
+                row.className = 'clickable-row';
+                row.onclick = () => navigateToDivision(divKey);
+                row.innerHTML = `
+                    <td style="color: var(--primary-light); font-weight:600;">${division.name[currentLang]}</td>
+                    <td class="text-right mono">${divProjects}</td>
+                    <td class="text-right mono">${divCost.toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            document.getElementById('dist-total-allocated').textContent = "LKR " + totalCost.toLocaleString('en-US', {minimumFractionDigits: 2});
+            document.getElementById('dist-total-projects').textContent = projectCount;
+
+            switchView('division-view');
+        }
+
+        // Populate View 3: Complete Division Project Specifics View
+        function navigateToDivision(divKey) {
+            currentState.division = divKey;
+            const divisionData = data.districts[currentState.district].divisions[divKey];
+
+            document.getElementById('project-view-title').textContent = `${divisionData.name[currentLang]} ${i18n[currentLang].projRegistry}`;
+
+            let divCost = 0;
+            const tableBody = document.getElementById('project-table-body');
+            tableBody.innerHTML = '';
+
+            divisionData.projects.forEach(proj => {
+                divCost += proj.cost;
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td class="mono" style="color: var(--text-light);">${proj.sn}</td>
+                    <td class="mono" style="color: var(--primary); font-weight:600;">${proj.id}</td>
+                    <td><strong>${proj.title[currentLang]}</strong></td>
+                    <td class="text-right mono" style="font-weight:600;">${proj.cost.toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            document.getElementById('div-total-allocated').textContent = "LKR " + divCost.toLocaleString('en-US', {minimumFractionDigits: 2});
+            document.getElementById('div-total-projects').textContent = divisionData.projects.length;
+
+            switchView('project-view');
+        }
+
+        // Initial Entry Ignition Execution Hook
+        window.onload = () => {
+            refreshStaticLabels();
+            initDistrictView();
+        };
+    </script>
+</body>
+</html>
